@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>PlatformDnD — where it's at</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-hi: #dff0fa; --sky-lo: #f6f0db;
+    --grass: #84c669; --grass-deep: #5fa64e;
+    --paper: #fdf8ec; --paper-edge: #e3d5b3;
+    --ink: #3a3226; --soft: #7a6c54; --gold: #b8923c; --crimson: #a02020;
+    --sea: #5a9ec4; --sea-deep: #2e6a93;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(var(--sky-hi), var(--sky-lo) 70%);
+    color: var(--ink); font-family: 'EB Garamond', Georgia, serif;
+    font-size: 17.5px; line-height: 1.65; min-height: 100vh;
+  }
+  main { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 30px) 40px; }
+  .px { image-rendering: pixelated; }
+
+  .hero-text { text-align: center; padding: 48px 0 18px; }
+  .kicker {
+    font-family: 'Cinzel', serif; font-weight: 600;
+    font-size: 12.5px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold);
+  }
+  h1 { font-family: 'Cinzel', serif; font-weight: 700; font-size: clamp(28px, 7vw, 44px); margin-top: 8px; }
+  .hero-text p { color: var(--soft); font-style: italic; margin-top: 8px; }
+
+  .back { display: inline-block; margin: 6px 0 0; }
+  a { color: var(--sea-deep); text-decoration: none; border-bottom: 1px dotted #5a9ec488; }
+  a:hover { color: var(--crimson); }
+
+  .shot { margin: 22px 0 6px; border: 2px solid var(--paper-edge); border-radius: 6px;
+          overflow: hidden; box-shadow: 0 4px 14px #00000018; background: var(--paper); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .cap { text-align: center; color: var(--soft); font-size: 14px; font-style: italic; margin-bottom: 26px; }
+
+  .card { background: var(--paper); border: 1px solid var(--paper-edge); border-left: 7px solid var(--gold);
+          border-radius: 4px; padding: 18px 22px; margin: 22px 0; box-shadow: 0 4px 14px #00000018; }
+  .card h3 { font-family: 'Cinzel', serif; font-weight: 600; font-size: 17px; margin-bottom: 8px; }
+  .card p + p { margin-top: 8px; }
+  .card ul { margin: 8px 0 0 20px; }
+  .card li { margin: 4px 0; }
+  .quiet { color: var(--soft); font-size: 15px; }
+
+  footer { text-align: center; color: var(--soft); font-size: 14px; font-style: italic; padding: 30px 0 8px; }
+
+  /* private gate */
+  #gate { position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(var(--sky-hi), var(--sky-lo) 70%);
+    display: flex; align-items: center; justify-content: center; padding: 24px; }
+  #gate.hidden { display: none; }
+  .gate-card { background: var(--paper); border: 1px solid var(--paper-edge); border-left: 7px solid var(--gold);
+    border-radius: 6px; box-shadow: 0 6px 22px #0000002a; max-width: 360px; width: 100%;
+    padding: 26px 24px; text-align: center; }
+  .gate-card .kicker { display: block; margin-bottom: 6px; }
+  .gate-card h2 { font-family: 'Cinzel', serif; font-weight: 700; font-size: 22px; }
+  .gate-card p { color: var(--soft); font-size: 14px; margin: 8px 0 16px; }
+  .gate-card input { width: 100%; padding: 10px 12px; border: 1px solid var(--paper-edge); border-bottom-width: 3px;
+    border-radius: 6px; font-family: 'EB Garamond', serif; font-size: 16px; background: #fffdf7; }
+  .gate-card button { margin-top: 12px; width: 100%; padding: 10px; background: var(--grass);
+    border: 1px solid var(--grass-deep); border-bottom-width: 3px; border-radius: 6px; color: #1d3315;
+    font-family: 'Cinzel', serif; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .gate-err { color: var(--crimson); font-size: 13px; min-height: 18px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ════════ private gate (shared with index.html) ════════ -->
+<div id="gate">
+  <div class="gate-card">
+    <span class="kicker">PlatformDnD</span>
+    <h2>just for us</h2>
+    <p>this page is private — enter the word I gave you</p>
+    <input type="password" id="gate-input" autocomplete="off" autofocus>
+    <button id="gate-go">enter</button>
+    <div class="gate-err" id="gate-err"></div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  // SHA-256 of the shared password ("art"). Keep in sync with index.html.
+  const GATE_HASH = "d3cec99112255db9bf4963f7798562b6a36f1bd0b2016918629e007d474deb70";
+  const KEY = "artlab_unlocked";
+  const gate = document.getElementById("gate");
+  const input = document.getElementById("gate-input");
+  const err = document.getElementById("gate-err");
+  function unlock() { gate.classList.add("hidden"); document.body.style.overflow = ""; }
+  if (sessionStorage.getItem(KEY) === GATE_HASH) { unlock(); return; }
+  document.body.style.overflow = "hidden";
+  async function sha256(s) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function tryUnlock() {
+    const h = await sha256(input.value.trim().toLowerCase());
+    if (h === GATE_HASH) { sessionStorage.setItem(KEY, GATE_HASH); unlock(); }
+    else { err.textContent = "not quite — try again"; input.select(); }
+  }
+  document.getElementById("gate-go").addEventListener("click", tryUnlock);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+})();
+</script>
+
+<main>
+  <div class="hero-text">
+    <div class="kicker">PlatformDnD</div>
+    <h1>where it's at</h1>
+    <p>the current state of the game-platform — a quick look</p>
+    <a class="back" href="index.html">&larr; back to the field</a>
+  </div>
+
+  <div class="shot"><img src="assets/platformdnd/boot_title.png" alt="KelvinTronics boot — penguin surfing across the sea"></div>
+  <div class="cap">every boot opens here — the KelvinTronics penguin surfs in</div>
+
+  <div class="shot"><img src="assets/platformdnd/boot_surf.png" alt="penguin surfing under a smiling sun"></div>
+  <div class="cap">8-bit penguin, smiling sun, scrolling waves and fish</div>
+
+  <div class="shot"><img src="assets/platformdnd/title_card.png" alt="KELVIN DnD title card on the shoreline"></div>
+  <div class="cap">the title card — press to start</div>
+
+  <div class="card">
+    <h3>what's running today</h3>
+    <p>This is a desktop test build (it'll live on the little handhelds later). The whole first-boot
+       experience plays start to finish:</p>
+    <ul>
+      <li>boot intro — the penguin surf you see above</li>
+      <li>Kermit hops out and greets you</li>
+      <li>pick your character (4 to choose from)</li>
+      <li>tutorials — grow fruit, feed Kermit, sail to shore, name your little choa</li>
+      <li>overworld map + a monastery with shopkeepers to talk to</li>
+      <li>open world to wander, with a backpack/inventory</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>where it's going</h3>
+    <p>Four mini-games in one device, synced to the table during our DnD sessions. The art you make
+       lands here first — the penguin, the critters, the sprites all become part of this.</p>
+    <p class="quiet">the handhelds are on the way; this desktop version is how we test it for now.</p>
+  </div>
+
+  <footer>KelvinPlatformDND — early build · made with love — Kelvin</footer>
+</main>
+
+</body>
+</html>

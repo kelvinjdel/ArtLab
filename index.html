@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>The Artist's Field</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-hi: #dff0fa;
+    --sky-lo: #f6f0db;
+    --grass: #84c669;
+    --grass-deep: #5fa64e;
+    --paper: #fdf8ec;
+    --paper-edge: #e3d5b3;
+    --ink: #3a3226;
+    --soft: #7a6c54;
+    --gold: #b8923c;
+    --crimson: #a02020;
+    --sea: #5a9ec4;
+    --sea-deep: #2e6a93;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(var(--sky-hi), var(--sky-lo) 70%);
+    color: var(--ink);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 17.5px; line-height: 1.65;
+    min-height: 100vh;
+  }
+  main { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 30px) 30px; }
+  .px { image-rendering: pixelated; }
+
+  /* ── hero: the open field ── */
+  .field { position: relative; overflow: hidden; margin: 0 -100vw; padding: 0 100vw; }
+  .hero-text { text-align: center; padding: 54px 0 26px; }
+  .kicker {
+    font-family: 'Cinzel', serif; font-weight: 600;
+    font-size: 12.5px; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  h1 {
+    font-family: 'Cinzel', serif; font-weight: 700;
+    font-size: clamp(30px, 7vw, 46px); color: var(--ink); margin-top: 8px;
+  }
+  .hero-text p { color: var(--soft); font-style: italic; margin-top: 8px; }
+
+  .scene { position: relative; height: 150px; }
+  .scene .sprite { position: absolute; width: 48px; height: 48px; }
+  .scene .small  { width: 32px; height: 32px; }
+  .scene canvas.critter { position: absolute; }
+  .grass-band {
+    position: absolute; left: -60px; right: -60px; bottom: 36px; height: 48px;
+    background-repeat: repeat-x; background-size: 48px 48px;
+  }
+  .sea-band {
+    position: absolute; left: -60px; right: -60px; bottom: 0; height: 36px;
+    background: linear-gradient(var(--sea), var(--sea-deep));
+  }
+  .sea-band .glint { position: absolute; height: 2px; background: #fff8; border-radius: 2px; }
+  .shadow-below {
+    position: absolute; bottom: 6px; left: 18%; width: 200px; height: 10px;
+    background: radial-gradient(ellipse at center, #11324d99, #0000 70%);
+    border-radius: 50%;
+  }
+  .island { position: absolute; right: 9%; bottom: 30px; width: 26px; height: 7px;
+    background: #b9a06b; border-radius: 50% 50% 0 0; opacity: 0.85; }
+  .island::after { content: ""; position: absolute; left: 9px; top: -5px; width: 7px; height: 6px;
+    background: #4e8c44; border-radius: 50%; }
+
+  /* ── section titles ── */
+  .shelf-title { text-align: center; margin: 36px 0 16px; }
+
+  /* ── workshop ── */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  button, select {
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--paper-edge); border-bottom-width: 3px; border-radius: 6px;
+    padding: 8px 14px; font-family: 'Cinzel', serif; font-size: 13px; cursor: pointer;
+  }
+  button:hover { border-color: var(--gold); }
+  button.primary { background: var(--grass); border-color: var(--grass-deep); color: #1d3315; font-weight: 600; }
+  .editor-wrap { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  #board { border: 2px solid var(--paper-edge); border-radius: 4px; background: var(--paper);
+           touch-action: none; cursor: crosshair; max-width: 100%; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; max-width: 160px; }
+  .sw { width: 30px; height: 30px; border-radius: 4px; border: 1px solid #00000022; cursor: pointer; }
+  .sw.sel { outline: 3px solid var(--grass-deep); }
+  .previews { display: flex; flex-direction: column; gap: 10px; }
+  .previews .pv { background: var(--paper); border: 1px solid var(--paper-edge); border-radius: 6px;
+                  padding: 10px 14px; text-align: center; font-size: 12px; color: var(--soft); }
+  input[type=color] { width: 30px; height: 30px; border: none; background: none; cursor: pointer; vertical-align: middle; }
+
+  /* ── the bookshelf ── */
+  .shelf-row {
+    display: flex; justify-content: center; align-items: flex-end; gap: clamp(18px, 6vw, 48px);
+    padding: 18px 10px 0;
+  }
+  .bk { background: none; border: none; padding: 0; cursor: pointer; text-align: center; }
+  .bk canvas { display: block; margin: 0 auto; transition: transform 0.18s ease; }
+  .bk:hover canvas { transform: translateY(-6px); }
+  .bk.active canvas { transform: translateY(-8px); }
+  .bk .bk-label {
+    display: block; margin-top: 8px;
+    font-family: 'Cinzel', serif; font-weight: 600; font-size: 13.5px; color: var(--ink);
+  }
+  .bk.active .bk-label { color: var(--crimson); }
+  .shelf-plank {
+    height: 10px; margin: 6px auto 0; max-width: 640px;
+    background: linear-gradient(#a87b4d, #825537);
+    border-radius: 3px; box-shadow: 0 3px 0 #00000018;
+  }
+  .book-page {
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-left: 7px solid var(--gold);
+    border-radius: 4px;
+    max-width: 640px; margin: 18px auto 0;
+    padding: 18px 22px 20px;
+    box-shadow: 0 4px 14px #00000018;
+    display: none;
+  }
+  .book-page.show { display: block; animation: pageIn 0.25s ease; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .book-page h3 { font-family: 'Cinzel', serif; font-weight: 600; font-size: 17px; margin-bottom: 6px; }
+  .book-page p + p { margin-top: 8px; }
+
+  a { color: var(--sea-deep); text-decoration: none; border-bottom: 1px dotted #5a9ec488; }
+  a:hover { color: var(--crimson); }
+  .quiet { color: var(--soft); font-size: 15px; }
+
+  footer { text-align: center; color: var(--soft); font-size: 14px; font-style: italic; padding: 34px 0 8px; }
+
+  /* ── private gate ── */
+  #gate {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(var(--sky-hi), var(--sky-lo) 70%);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  #gate.hidden { display: none; }
+  .gate-card {
+    background: var(--paper); border: 1px solid var(--paper-edge); border-left: 7px solid var(--gold);
+    border-radius: 6px; box-shadow: 0 6px 22px #0000002a;
+    max-width: 360px; width: 100%; padding: 26px 24px; text-align: center;
+  }
+  .gate-card .kicker { display: block; margin-bottom: 6px; }
+  .gate-card h2 { font-family: 'Cinzel', serif; font-weight: 700; font-size: 22px; color: var(--ink); }
+  .gate-card p { color: var(--soft); font-size: 14px; margin: 8px 0 16px; }
+  .gate-card input {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--paper-edge); border-bottom-width: 3px;
+    border-radius: 6px; font-family: 'EB Garamond', serif; font-size: 16px; background: #fffdf7;
+  }
+  .gate-card button { margin-top: 12px; width: 100%; padding: 10px; }
+  .gate-err { color: var(--crimson); font-size: 13px; min-height: 18px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ════════ private gate ════════ -->
+<div id="gate">
+  <div class="gate-card">
+    <span class="kicker">The Artist's Field</span>
+    <h2>just for us</h2>
+    <p>this page is private — enter the word I gave you</p>
+    <input type="password" id="gate-input" autocomplete="off" autofocus>
+    <button class="primary" id="gate-go">enter</button>
+    <div class="gate-err" id="gate-err"></div>
+  </div>
+</div>
+<script>
+/* ── shared private gate (obscurity-grade: keeps the page out of casual view) ── */
+(function () {
+  "use strict";
+  // SHA-256 of the shared password ("art"). Keep in sync with state.html.
+  const GATE_HASH = "d3cec99112255db9bf4963f7798562b6a36f1bd0b2016918629e007d474deb70";
+  const KEY = "artlab_unlocked";
+  const gate = document.getElementById("gate");
+  const input = document.getElementById("gate-input");
+  const err = document.getElementById("gate-err");
+  function unlock() { gate.classList.add("hidden"); document.body.style.overflow = ""; }
+  if (sessionStorage.getItem(KEY) === GATE_HASH) { unlock(); return; }
+  document.body.style.overflow = "hidden";
+  async function sha256(s) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function tryUnlock() {
+    const h = await sha256(input.value.trim().toLowerCase());
+    if (h === GATE_HASH) { sessionStorage.setItem(KEY, GATE_HASH); unlock(); }
+    else { err.textContent = "not quite — try again"; input.select(); }
+  }
+  document.getElementById("gate-go").addEventListener("click", tryUnlock);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+})();
+</script>
+
+<!-- ════════ the open field ════════ -->
+<div class="field">
+  <div class="hero-text">
+    <div class="kicker">The Artist's Field</div>
+    <h1>KLK Emely</h1>
+    <p>I hope this can be fun</p>
+  </div>
+  <div class="scene" id="scene">
+    <div class="grass-band" id="grassband"></div>
+    <div class="sea-band" id="seaband">
+      <div class="shadow-below"></div>
+    </div>
+    <div class="island"></div>
+  </div>
+</div>
+
+<main>
+  <!-- ════════ Emely's workshop ════════ -->
+  <div class="shelf-title">
+    <span class="kicker">Emely's Workshop</span>
+  </div>
+  <p class="quiet" style="text-align:center; max-width:540px; margin:0 auto">
+    the games run on tiny 320×240 screens, so some art becomes pixel sprites.
+    play here if you like — <em>export PNG</em> saves at true pixel size, and
+    <em>load penguin</em> brings in the penguin from the field above.
+  </p>
+
+  <div class="toolbar" style="justify-content:center">
+    <select id="size">
+      <option value="11x13">11 × 13 (penguin)</option>
+      <option value="16x16">16 × 16 (creature)</option>
+      <option value="32x32">32 × 32 (big sprite)</option>
+    </select>
+    <button id="tool-draw" class="primary">draw</button>
+    <button id="tool-erase">erase</button>
+    <button id="tool-fill">fill</button>
+    <button id="undo">undo</button>
+    <button id="clear">clear</button>
+    <button id="load-penguin">load penguin</button>
+    <button id="export" class="primary">export PNG</button>
+  </div>
+
+  <div class="editor-wrap" style="justify-content:center">
+    <div>
+      <div class="swatches" id="palette-pick"></div>
+      <div style="margin-top:8px" class="quiet">custom <input type="color" id="custom-color" value="#5fa64e"></div>
+    </div>
+    <canvas id="board"></canvas>
+    <div class="previews">
+      <div class="pv"><canvas class="px" id="pv1"></canvas><br>actual size</div>
+      <div class="pv"><canvas class="px" id="pv3"></canvas><br>in-game (3×)</div>
+    </div>
+  </div>
+
+  <!-- ════════ the books ════════ -->
+  <div class="shelf-title" style="margin-top:44px">
+    <span class="kicker">the books</span>
+  </div>
+  <div class="shelf-row" id="shelf"></div>
+  <div class="shelf-plank"></div>
+  <div class="book-page" id="book-page"></div>
+
+  <footer>made with love — Kelvin · field sprites by <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0)</footer>
+</main>
+
+<script>
+"use strict";
+
+/* ── Kenney Tiny Town tiles (CC0), embedded ── */
+const TILES = {
+  "0000": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAB1JREFUOI1jbDmW+Z+BAsBEieZRA0YNGDVgMBkAADGOAtL5/cdYAAAAAElFTkSuQmCC",
+  "0001": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAABGdBTUEAALGPC/xhBQAAAAlQTFRFi9h9ZaVWhMZpfk5vCQAAADJJREFUCNdjWAUEDAuaYMTSaUBiVRaIAEmsWpYFJFbCuUjEgiaGmSBi2aql00BiWWAJAFxUKK1jXEsRAAAAAElFTkSuQmCC",
+  "0004": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAABGdBTUEAALGPC/xhBQAAAAxQTFRFAAAAR59KhMZpPyYxgawHvQAAAAF0Uk5TAEDm2GYAAABBSURBVAjXY2BgPsDAwMD/AUjY/wESdnuAxL/9DAzMv9YDiVsg4uf6AwzMr1aDiGwoi//V6g8M/KtW/QERNXDWBwDj6h2kkfzYkQAAAABJRU5ErkJggg==",
+  "0016": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAABGdBTUEAALGPC/xhBQAAABJQTFRFAAAAvWxK6qVshMZpR59KPyYxx2fPCgAAAAF0Uk5TAEDm2GYAAABMSURBVAjXY2ANNXExNg4NYGANMTExNnYFM1ygDGNjMCMUzjBxNjY2AYu4AAFYDQYjFMQAGsgQCmSFhjIwAIUCRUECQFaQKpjGwoAAADEaGSPbFoGXAAAAAElFTkSuQmCC",
+  "0028": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAABGdBTUEAALGPC/xhBQAAAA9QTFRFAAAAvWxKhMZpR59KPyYx59IpKwAAAAF0Uk5TAEDm2GYAAABOSURBVAjXVc3BDYAwDAPAPDoCE5hO0DBACd5/JkJckPDrZEeKmRlplUbOAqOrIkAtiWdrAe8/MIC65sDYFyA44EJG04uvudwP1otzyxc3W0URVJw+qQQAAAAASUVORK5CYII=",
+  "0029": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAABGdBTUEAALGPC/xhBQAAABVQTFRFAAAA/3BtvWxK6qVs////6EU3PyYxJrjr2gAAAAF0Uk5TAEDm2GYAAABOSURBVAjXY2DABGlpaWCaDchIAAukhoaBhdJEQwIhjNDQULCyNJdQV7AyICM0LRWoDCwl6ghkpCmlATlpQHOMIQwGECNJDWp6slkCpt0A808Zk5WzH6cAAAAASUVORK5CYII=",
+  "0045": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAABGdBTUEAALGPC/xhBQAAAA9QTFRFAAAAdjs26qVsvWxKPyYxWHQ6vwAAAAF0Uk5TAEDm2GYAAABBSURBVAjXY2DAAlhcXBzADBcggDCUlFwgfCADKAZnKCkpGxsbKSkhGMbGhsbGwsbGCAZQnbExVBeEATQJyMBmNQBx9hC9bxZYJgAAAABJRU5ErkJggg=="
+};
+
+/* ── the penguin, 11×13, transcribed from assets/penguin.jpg ── */
+const PENGUIN = [
+  [0,0,1,1,1,1,0,0,0,0,0],
+  [0,1,1,2,2,1,1,0,0,0,0],
+  [4,1,2,1,2,2,1,0,0,0,0],
+  [0,1,2,2,2,1,1,0,0,0,0],
+  [0,0,1,1,1,1,1,0,0,0,0],
+  [0,0,3,3,3,1,1,1,0,0,0],
+  [0,3,3,3,1,1,1,1,0,0,0],
+  [0,3,3,3,1,1,1,1,1,0,0],
+  [0,3,3,3,1,1,1,1,1,1,1],
+  [0,3,3,3,3,1,1,1,1,1,0],
+  [0,3,3,3,3,3,3,1,1,0,0],
+  [0,0,3,3,3,3,3,3,1,1,0],
+  [0,4,4,4,4,3,3,1,1,0,0],
+];
+const PENGUIN_COLORS = { 1:"#121212", 2:"#f5f5f5", 3:"#aaaaaf", 4:"#ffa100" };
+const PENGUIN_W = 11, PENGUIN_H = 13;
+
+/* field copy: render the array at chunky scale */
+{
+  const cv = document.createElement("canvas");
+  cv.width = PENGUIN_W; cv.height = PENGUIN_H;
+  const c = cv.getContext("2d");
+  for (let y = 0; y < PENGUIN_H; y++)
+    for (let x = 0; x < PENGUIN_W; x++)
+      if (PENGUIN[y][x]) { c.fillStyle = PENGUIN_COLORS[PENGUIN[y][x]]; c.fillRect(x, y, 1, 1); }
+  cv.className = "px";
+  cv.style.cssText = `position:absolute;left:48%;bottom:42px;width:${PENGUIN_W*6}px;height:${PENGUIN_H*6}px;`;
+  document.getElementById("scene").appendChild(cv);
+}
+
+/* ── compose the field scene ── */
+const scene = document.getElementById("scene");
+document.getElementById("grassband").style.backgroundImage = `url(${TILES["0000"]})`;
+function put(tile, x, y, size) {
+  const img = document.createElement("img");
+  img.src = TILES[tile]; img.className = "sprite px" + (size === 32 ? " small" : "");
+  img.style.left = x; img.style.bottom = y; img.alt = "";
+  scene.appendChild(img);
+}
+/* trees along the back of the field, flowers + fence in front */
+put("0004", "6%",  "70px"); put("0016", "13%", "68px"); put("0028", "24%", "71px");
+put("0016", "73%", "70px"); put("0004", "88%", "68px");
+put("0029", "33%", "44px", 32); put("0029", "81%", "46px", 32);
+put("0045", "42%", "40px"); put("0045", "46.7%", "40px");
+put("0001", "18%", "38px", 32);
+
+/* ── critters from the game, drawn the same way the sim draws them ── */
+function critter(w, h, css, draw) {
+  const cv = document.createElement("canvas");
+  cv.width = w; cv.height = h;
+  cv.className = "critter px";
+  cv.style.cssText = css + `width:${w*2}px;height:${h*2}px;`;
+  draw(cv.getContext("2d"));
+  scene.appendChild(cv);
+}
+const ell = (c, x, y, rx, ry, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
+
+/* bush (draw_bush): three-lobe ellipses, dark base / mid lobes / light crown */
+critter(34, 22, "left:60%;bottom:44px;", (c) => {
+  ell(c, 17, 15, 14, 7, "#3f7c34");
+  ell(c, 11, 11, 8, 6, "#5fa64e");
+  ell(c, 23, 12, 8, 6, "#5fa64e");
+  ell(c, 17, 8, 7, 5, "#84c669");
+});
+/* kermit (draw_kermit): green body, light belly, two big eyes */
+critter(28, 18, "left:27%;bottom:40px;", (c) => {
+  ell(c, 14, 11, 12, 7, "#3c8c3c");
+  ell(c, 14, 13, 8, 4, "#8cc864");
+  ell(c, 9, 5, 3, 3, "#f5f5f5");
+  ell(c, 19, 5, 3, 3, "#f5f5f5");
+  ell(c, 10, 5, 1.5, 1.5, "#121212");
+  ell(c, 20, 5, 1.5, 1.5, "#121212");
+  c.strokeStyle = "#1e461e"; c.lineWidth = 1.6;
+  c.beginPath(); c.moveTo(11, 14); c.lineTo(17, 14); c.stroke();
+});
+/* crab (draw_crab): red shell, claws, legs, eye dots */
+critter(26, 14, "left:55%;bottom:38px;", (c) => {
+  c.strokeStyle = "#963c28"; c.lineWidth = 1.2;
+  for (let i = 0; i < 3; i++) {
+    c.beginPath(); c.moveTo(10, 8); c.lineTo(3 - i, 11 + i * 0.5); c.stroke();
+    c.beginPath(); c.moveTo(16, 8); c.lineTo(23 + i, 11 + i * 0.5); c.stroke();
+  }
+  ell(c, 13, 8, 5.5, 3.5, "#c85040");
+  ell(c, 13, 7, 3, 1.6, "#e6825a");
+  ell(c, 5, 5, 1.6, 1.6, "#c85040");
+  ell(c, 21, 5, 1.6, 1.6, "#c85040");
+  ell(c, 11, 5, 1, 1, "#121212");
+  ell(c, 15, 5, 1, 1, "#121212");
+});
+/* fish arcing out of the sea */
+critter(22, 14, "left:38%;bottom:14px;", (c) => {
+  ell(c, 10, 7, 7, 4, "#e8a23c");
+  c.fillStyle = "#c8862e";
+  c.beginPath(); c.moveTo(16, 7); c.lineTo(21, 3); c.lineTo(21, 11); c.closePath(); c.fill();
+  ell(c, 6, 6, 1, 1, "#121212");
+});
+/* two gulls in the sky */
+critter(20, 8, "left:30%;bottom:118px;", (c) => {
+  c.strokeStyle = "#4a4a55"; c.lineWidth = 1.6;
+  c.beginPath(); c.arc(5, 6, 4, Math.PI, Math.PI * 1.6); c.stroke();
+  c.beginPath(); c.arc(13, 6, 4, Math.PI * 1.4, Math.PI * 2); c.stroke();
+});
+critter(20, 8, "left:66%;bottom:126px;", (c) => {
+  c.strokeStyle = "#4a4a55"; c.lineWidth = 1.6;
+  c.beginPath(); c.arc(5, 6, 4, Math.PI, Math.PI * 1.6); c.stroke();
+  c.beginPath(); c.arc(13, 6, 4, Math.PI * 1.4, Math.PI * 2); c.stroke();
+});
+
+/* sea glints */
+const sea = document.getElementById("seaband");
+for (let i = 0; i < 9; i++) {
+  const g = document.createElement("div");
+  g.className = "glint";
+  g.style.left = (3 + i * 11 + (i % 3) * 2) + "%";
+  g.style.top = (8 + (i % 4) * 6) + "px";
+  g.style.width = (10 + (i % 3) * 8) + "px";
+  sea.appendChild(g);
+}
+
+/* ══════════ the books ══════════ */
+const BOOKS = [
+  {
+    title: "Mordis",
+    cover: "#b8923c", spine: "#8a6a25",
+    body: `<p>This is the setting for my DnD campaign with my friends. I am iterating through
+           a website that hosts a lot of the canon and events of the game —
+           <a href="https://kelvinjdel.github.io/Mordis/" target="_blank" rel="noopener">Mordis, the world book</a>.</p>`
+  },
+  {
+    title: "PlatformDnD",
+    cover: "#5fa64e", spine: "#3f7c34",
+    body: `<p>This is a software I am working on for a more personalized way for my friends and I
+           to play DnD, which will involve 4 minigames.
+           <a href="state.html">see where it's at right now &rarr;</a></p>`
+  },
+  {
+    title: "Confrontation",
+    cover: "#a02020", spine: "#701414",
+    body: `<p>The four characters — Belnan, Galicus, Fogguki, and Mark — are about to encounter a
+           really difficult boss. I can go more in detail of this fight soon, here.
+           <span class="quiet">[the full tale — coming soon]</span></p>`
+  },
+  {
+    title: "Collaboration",
+    cover: "#2e6a93", spine: "#1d4a68",
+    body: `<p>I would like to work with you to bring more authentic art. I have been learning how
+           to build these systems, but I trust and appreciate what you would bring.</p>
+           <p>We will talk more of course — always feel free to reach out.</p>`
+  }
+];
+
+function drawBook(c, cover, spine, open) {
+  c.clearRect(0, 0, 64, 64);
+  if (!open) {
+    /* closed book, standing */
+    c.fillStyle = spine;  c.fillRect(14, 8, 8, 48);          // spine
+    c.fillStyle = cover;  c.fillRect(22, 8, 26, 48);         // cover
+    c.fillStyle = "#fdf8ec"; c.fillRect(46, 10, 4, 44);      // page edge
+    c.fillStyle = "#00000022"; c.fillRect(22, 8, 26, 4);     // top shade
+    c.fillStyle = "#fff3";  c.fillRect(26, 16, 18, 3);       // title band
+    c.fillRect(26, 22, 12, 3);
+  } else {
+    /* open book, pages spread */
+    c.fillStyle = spine; c.fillRect(30, 24, 4, 32);                       // spine center
+    c.fillStyle = cover; c.fillRect(6, 26, 24, 30); c.fillRect(34, 26, 24, 30);  // covers
+    c.fillStyle = "#fdf8ec"; c.fillRect(9, 22, 22, 30); c.fillRect(33, 22, 22, 30); // pages
+    c.fillStyle = "#d8cdb0";
+    for (const y of [28, 33, 38, 43]) { c.fillRect(12, y, 16, 2); c.fillRect(36, y, 16, 2); }
+  }
+}
+
+const shelfEl = document.getElementById("shelf");
+const pageEl = document.getElementById("book-page");
+let activeBook = -1;
+BOOKS.forEach((b, i) => {
+  const btn = document.createElement("button");
+  btn.className = "bk";
+  const cv = document.createElement("canvas");
+  cv.width = 64; cv.height = 64;
+  cv.style.width = "64px"; cv.style.height = "64px";
+  cv.className = "px";
+  drawBook(cv.getContext("2d"), b.cover, b.spine, false);
+  const label = document.createElement("span");
+  label.className = "bk-label"; label.textContent = b.title;
+  btn.appendChild(cv); btn.appendChild(label);
+  btn.addEventListener("click", () => {
+    const opening = activeBook !== i;
+    activeBook = opening ? i : -1;
+    document.querySelectorAll(".bk").forEach((el, j) => {
+      el.classList.toggle("active", j === activeBook);
+      drawBook(el.querySelector("canvas").getContext("2d"), BOOKS[j].cover, BOOKS[j].spine, j === activeBook);
+    });
+    if (opening) {
+      pageEl.innerHTML = `<h3>${b.title}</h3>${b.body}`;
+      pageEl.classList.remove("show");
+      void pageEl.offsetWidth;          // restart the open animation
+      pageEl.classList.add("show");
+    } else {
+      pageEl.classList.remove("show");
+    }
+  });
+  shelfEl.appendChild(btn);
+});
+
+const PICK_COLORS = [
+  "#84c669", "#5fa64e", "#1e5a28", "#dcc896", "#b9a06b", "#825537",
+  "#5a9ec4", "#2e6a93", "#c8e6f0", "#fadc3c", "#b8923c", "#a02020",
+  "#e8645a", "#f5f5f5", "#aaaaaf", "#121212", "#ffa100", "#8c8278",
+];
+
+/* ══════════ pixel editor ══════════ */
+const board = document.getElementById("board");
+const bctx = board.getContext("2d");
+let W = 16, H = 16, CELL = 22;
+let grid = [];
+let history = [];
+let tool = "draw";
+let color = "#5fa64e";
+
+function snapshot() { history.push(grid.map(r => r.slice())); if (history.length > 60) history.shift(); }
+
+function resetGrid(w, h) {
+  W = w; H = h;
+  CELL = Math.max(6, Math.min(26, Math.floor(440 / Math.max(w, h))));
+  grid = Array.from({length: H}, () => Array(W).fill(null));
+  history = [];
+  board.width  = W * CELL;
+  board.height = H * CELL;
+  board.style.width = board.width + "px";
+  paint();
+}
+
+function paint() {
+  bctx.clearRect(0, 0, board.width, board.height);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      bctx.fillStyle = ((x + y) & 1) ? "#f3ecd9" : "#ece3cb";
+      bctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      if (grid[y][x]) { bctx.fillStyle = grid[y][x]; bctx.fillRect(x * CELL, y * CELL, CELL, CELL); }
+    }
+  if (CELL >= 10) {
+    bctx.strokeStyle = "#0001";
+    for (let x = 0; x <= W; x++) { bctx.beginPath(); bctx.moveTo(x*CELL,0); bctx.lineTo(x*CELL,H*CELL); bctx.stroke(); }
+    for (let y = 0; y <= H; y++) { bctx.beginPath(); bctx.moveTo(0,y*CELL); bctx.lineTo(W*CELL,y*CELL); bctx.stroke(); }
+  }
+  previews();
+}
+
+function previews() {
+  for (const [id, scale] of [["pv1", 1], ["pv3", 3]]) {
+    const cv = document.getElementById(id);
+    cv.width = W; cv.height = H;
+    cv.style.width  = (W * scale) + "px";
+    cv.style.height = (H * scale) + "px";
+    const c = cv.getContext("2d");
+    c.clearRect(0, 0, W, H);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++)
+        if (grid[y][x]) { c.fillStyle = grid[y][x]; c.fillRect(x, y, 1, 1); }
+  }
+}
+
+function cellAt(ev) {
+  const r = board.getBoundingClientRect();
+  const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+  const py = (ev.touches ? ev.touches[0].clientY : ev.clientY) - r.top;
+  const sx = board.width / r.width;
+  const x = Math.floor(px * sx / CELL), y = Math.floor(py * sx / CELL);
+  return (x >= 0 && x < W && y >= 0 && y < H) ? { x, y } : null;
+}
+
+function applyAt(p) {
+  if (!p) return;
+  if (tool === "draw")  grid[p.y][p.x] = color;
+  if (tool === "erase") grid[p.y][p.x] = null;
+  if (tool === "fill")  flood(p.x, p.y, grid[p.y][p.x], color);
+  paint();
+}
+
+function flood(x, y, from, to) {
+  if (from === to) return;
+  const stack = [[x, y]];
+  while (stack.length) {
+    const [cx, cy] = stack.pop();
+    if (cx < 0 || cx >= W || cy < 0 || cy >= H) continue;
+    if (grid[cy][cx] !== from) continue;
+    grid[cy][cx] = to;
+    stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
+  }
+}
+
+let drawing = false;
+board.addEventListener("pointerdown", (e) => { snapshot(); drawing = true; applyAt(cellAt(e)); });
+board.addEventListener("pointermove", (e) => { if (drawing && tool !== "fill") applyAt(cellAt(e)); });
+window.addEventListener("pointerup",  () => { drawing = false; });
+
+const toolButtons = { draw: "tool-draw", erase: "tool-erase", fill: "tool-fill" };
+for (const [t, id] of Object.entries(toolButtons)) {
+  document.getElementById(id).addEventListener("click", () => {
+    tool = t;
+    for (const id2 of Object.values(toolButtons))
+      document.getElementById(id2).classList.toggle("primary", id2 === id);
+  });
+}
+document.getElementById("undo").addEventListener("click", () => {
+  if (history.length) { grid = history.pop(); paint(); }
+});
+document.getElementById("clear").addEventListener("click", () => { snapshot(); grid = grid.map(r => r.map(() => null)); paint(); });
+
+document.getElementById("size").addEventListener("change", (e) => {
+  if (e.target.value === "11x13") { loadPenguin(); return; }
+  const [w, h] = e.target.value.split("x").map(Number);
+  resetGrid(w, h);
+});
+
+/* load penguin = the field penguin, pixel for pixel */
+function loadPenguin() {
+  resetGrid(PENGUIN_W, PENGUIN_H);
+  document.getElementById("size").value = "11x13";
+  for (let y = 0; y < PENGUIN_H; y++)
+    for (let x = 0; x < PENGUIN_W; x++)
+      grid[y][x] = PENGUIN[y][x] ? PENGUIN_COLORS[PENGUIN[y][x]] : null;
+  paint();
+}
+document.getElementById("load-penguin").addEventListener("click", loadPenguin);
+
+const pick = document.getElementById("palette-pick");
+let selSwatch = null;
+for (const hex of PICK_COLORS) {
+  const d = document.createElement("div");
+  d.className = "sw"; d.style.background = hex; d.title = hex;
+  d.addEventListener("click", () => {
+    color = hex;
+    if (selSwatch) selSwatch.classList.remove("sel");
+    d.classList.add("sel"); selSwatch = d;
+  });
+  pick.appendChild(d);
+}
+document.getElementById("custom-color").addEventListener("input", (e) => {
+  color = e.target.value;
+  if (selSwatch) { selSwatch.classList.remove("sel"); selSwatch = null; }
+});
+
+document.getElementById("export").addEventListener("click", () => {
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const c = cv.getContext("2d");
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (grid[y][x]) { c.fillStyle = grid[y][x]; c.fillRect(x, y, 1, 1); }
+  const a = document.createElement("a");
+  a.download = `sprite_${W}x${H}.png`;
+  a.href = cv.toDataURL("image/png");
+  a.click();
+});
+
+/* start with the field penguin on the board */
+loadPenguin();
+</script>
+</body>
+</html>

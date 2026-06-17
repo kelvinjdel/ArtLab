@@ -1,0 +1,7 @@
+# internal / DM-side docs — not part of the published page
+CLAUDE.md
+STATUS.md
+
+# build/scratch
+_scratch/
+node_modules/
