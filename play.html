@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>PlatformDnD — play</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  :root { --sky-hi:#dff0fa; --sky-lo:#f6f0db; --paper:#fdf8ec; --paper-edge:#e3d5b3;
+          --ink:#3a3226; --soft:#7a6c54; --gold:#b8923c; --crimson:#a02020;
+          --grass:#84c669; --grass-deep:#5fa64e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; }
+  body { background:#0b1a24; color:var(--ink); font-family:'EB Garamond',Georgia,serif;
+         display:flex; flex-direction:column; }
+  .bar { background:linear-gradient(var(--sky-hi),var(--sky-lo)); border-bottom:1px solid var(--paper-edge);
+         padding:8px 14px; display:flex; align-items:center; gap:14px; flex:0 0 auto; }
+  .bar .t { font-family:'Cinzel',serif; font-weight:700; color:var(--ink); }
+  .bar a { color:var(--gold); text-decoration:none; border-bottom:1px dotted #b8923c88; font-size:14px; }
+  .bar a:hover { color:var(--crimson); }
+  .bar .hint { color:var(--soft); font-size:13px; font-style:italic; margin-left:auto; }
+  iframe { flex:1 1 auto; width:100%; border:0; background:#000; }
+
+  #gate { position:fixed; inset:0; z-index:9999; background:linear-gradient(var(--sky-hi),var(--sky-lo) 70%);
+          display:flex; align-items:center; justify-content:center; padding:24px; }
+  #gate.hidden { display:none; }
+  .gate-card { background:var(--paper); border:1px solid var(--paper-edge); border-left:7px solid var(--gold);
+    border-radius:6px; box-shadow:0 6px 22px #0000002a; max-width:360px; width:100%; padding:26px 24px; text-align:center; }
+  .gate-card .kicker { display:block; margin-bottom:6px; font-family:'Cinzel',serif; font-weight:600;
+    font-size:12.5px; letter-spacing:.4em; text-transform:uppercase; color:var(--gold); }
+  .gate-card h2 { font-family:'Cinzel',serif; font-weight:700; font-size:22px; }
+  .gate-card p { color:var(--soft); font-size:14px; margin:8px 0 16px; }
+  .gate-card input { width:100%; padding:10px 12px; border:1px solid var(--paper-edge); border-bottom-width:3px;
+    border-radius:6px; font-family:'EB Garamond',serif; font-size:16px; background:#fffdf7; }
+  .gate-card button { margin-top:12px; width:100%; padding:10px; background:var(--grass);
+    border:1px solid var(--grass-deep); border-bottom-width:3px; border-radius:6px; color:#1d3315;
+    font-family:'Cinzel',serif; font-weight:600; font-size:13px; cursor:pointer; }
+  .gate-err { color:var(--crimson); font-size:13px; min-height:18px; margin-top:8px; }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-card">
+    <span class="kicker">PlatformDnD</span>
+    <h2>just for us</h2>
+    <p>this page is private — enter the word I gave you</p>
+    <input type="password" id="gate-input" autocomplete="off" autofocus>
+    <button id="gate-go">enter</button>
+    <div class="gate-err" id="gate-err"></div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  // SHA-256 of the shared password ("art"). Keep in sync with index.html.
+  const GATE_HASH = "d3cec99112255db9bf4963f7798562b6a36f1bd0b2016918629e007d474deb70";
+  const KEY = "artlab_unlocked";
+  const gate = document.getElementById("gate");
+  const input = document.getElementById("gate-input");
+  const err = document.getElementById("gate-err");
+  function unlock() { gate.classList.add("hidden"); }
+  if (sessionStorage.getItem(KEY) === GATE_HASH) { unlock(); return; }
+  async function sha256(s) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function tryUnlock() {
+    const h = await sha256(input.value.trim().toLowerCase());
+    if (h === GATE_HASH) { sessionStorage.setItem(KEY, GATE_HASH); unlock(); }
+    else { err.textContent = "not quite — try again"; input.select(); }
+  }
+  document.getElementById("gate-go").addEventListener("click", tryUnlock);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+})();
+</script>
+
+<div class="bar">
+  <span class="t">PlatformDnD</span>
+  <a href="state.html">&larr; back</a>
+  <span class="hint">arrows = move · Z = A · X = B · TAB = bag · (tap to focus, then use a keyboard)</span>
+</div>
+<iframe src="platformdnd/index.html" title="PlatformDnD playable build" allow="autoplay; fullscreen"></iframe>
+
+</body>
+</html>

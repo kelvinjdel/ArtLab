@@ -34,6 +34,14 @@
   .back { display: inline-block; margin: 6px 0 0; }
   a { color: var(--sea-deep); text-decoration: none; border-bottom: 1px dotted #5a9ec488; }
   a:hover { color: var(--crimson); }
+  .play-cta { text-align: center; margin: 8px 0 4px; }
+  .play-cta a {
+    display: inline-block; border: none; background: var(--grass); color: #1d3315;
+    font-family: 'Cinzel', serif; font-weight: 700; font-size: 16px; letter-spacing: 0.02em;
+    padding: 12px 26px; border-radius: 8px; box-shadow: 0 3px 0 var(--grass-deep);
+  }
+  .play-cta a:hover { background: var(--grass-deep); color: #fff; transform: translateY(-1px); }
+  .play-note { text-align: center; color: var(--soft); font-size: 13px; font-style: italic; margin-top: 6px; }
 
   .shot { margin: 22px 0 6px; border: 2px solid var(--paper-edge); border-radius: 6px;
           overflow: hidden; box-shadow: 0 4px 14px #00000018; background: var(--paper); }
@@ -115,6 +123,9 @@
     <p>the current state of the game-platform — a quick look</p>
     <a class="back" href="index.html">&larr; back to the field</a>
   </div>
+
+  <div class="play-cta"><a href="play.html">&#9654;&nbsp; play it in your browser</a></div>
+  <div class="play-note">runs right here — best on a computer with a keyboard (phone works too)</div>
 
   <div class="shot"><img src="assets/platformdnd/boot_title.png" alt="KelvinTronics boot — penguin surfing across the sea"></div>
   <div class="cap">every boot opens here — the KelvinTronics penguin surfs in</div>
