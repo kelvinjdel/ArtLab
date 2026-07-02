@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>The Voyagers — Character Mood Boards</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:#fdf8ec; --frame:#f7ead2; --paper-edge:#e3d5b3;
+    --ink:#3a3226; --soft:#7a6c54; --gold:#b8923c; --crimson:#a02020; --sea:#5a9ec4;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    background:var(--frame); color:var(--ink);
+    font-family:'EB Garamond',Georgia,serif; font-size:17px; line-height:1.55; min-height:100vh;
+  }
+  main { width:100%; max-width:1180px; margin:0 auto; padding:0 clamp(14px,3vw,28px) 70px; }
+
+  .hero { text-align:center; padding:46px 0 10px; }
+  .kicker { font-family:'Cinzel',serif; font-weight:600; font-size:12px;
+            letter-spacing:0.42em; text-transform:uppercase; color:var(--gold); }
+  h1 { font-family:'Cinzel',serif; font-weight:700; font-size:clamp(30px,6.5vw,48px); margin-top:8px; letter-spacing:0.02em; }
+  .hero p { color:var(--soft); font-style:italic; margin-top:6px; }
+  .hero .back { display:inline-block; margin-top:12px; color:var(--sea); text-decoration:none;
+                border-bottom:1px dotted var(--sea); font-family:'Cinzel',serif; font-size:12.5px; }
+
+  .warn { max-width:640px; margin:14px auto 0; background:#fff3f0; border:1px solid #e6b8ad;
+          border-left:4px solid var(--crimson); border-radius:6px; padding:12px 16px; color:#7a3a30;
+          font-size:14.5px; display:none; }
+  .warn code { font-family:'Cinzel',serif; font-size:13px; color:var(--crimson); }
+
+  /* ── one character mood board ── */
+  .board {
+    display:grid; grid-template-columns:74px 1fr; gap:12px;
+    background:var(--paper); border:1px solid var(--paper-edge); border-radius:14px;
+    padding:12px; margin:24px 0; box-shadow:0 6px 26px #3a322614;
+  }
+  .main { display:flex; flex-direction:column; gap:14px; min-width:0; }
+
+  /* integrated palette — stacked color blocks, no labels */
+  .palette { display:flex; flex-direction:column; border-radius:9px; overflow:hidden; min-height:340px; }
+  .palette i { flex:1 1 0; display:block; }
+
+  /* the collage */
+  .collage {
+    display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:104px;
+    grid-auto-flow:dense; gap:8px;
+  }
+  .collage img {
+    width:100%; height:100%; object-fit:cover; border-radius:8px; cursor:zoom-in;
+    background:#0000000a; transition:transform .13s ease, box-shadow .13s ease;
+  }
+  .collage img:hover { transform:scale(1.02); box-shadow:0 5px 16px #3a322636; z-index:2; }
+  .collage img:nth-of-type(1) { grid-column:span 2; grid-row:span 2; }
+  .collage img:nth-of-type(4) { grid-row:span 2; }
+  .collage img:nth-of-type(6) { grid-column:span 2; }
+  .collage img:nth-of-type(9) { grid-row:span 2; }
+
+  .name-tile {
+    grid-column:span 2; grid-row:span 1; border-radius:8px; padding:14px 16px; color:#fff;
+    display:flex; flex-direction:column; justify-content:center; overflow:hidden;
+  }
+  .name-tile .nm { font-family:'Cinzel',serif; font-weight:700; font-size:clamp(20px,2.4vw,30px); letter-spacing:0.04em; line-height:1.05; }
+  .name-tile .rl { font-size:12.5px; opacity:.92; margin-top:5px; font-style:italic; letter-spacing:.02em; }
+
+  .essence-tile {
+    grid-column:span 2; grid-row:span 1; border-radius:8px; padding:12px 15px;
+    background:var(--frame); border:1px solid var(--paper-edge);
+    font-style:italic; font-size:14.5px; color:var(--ink); line-height:1.45;
+  }
+  .essence-tile .q { color:var(--crimson); font-style:normal; }
+
+  .collage-empty {
+    grid-column:span 4; border:1.5px dashed var(--paper-edge); border-radius:8px; padding:26px;
+    text-align:center; color:var(--soft); font-style:italic; font-size:14px;
+  }
+  .collage-empty code { font-style:normal; font-family:'Cinzel',serif; color:var(--gold); font-size:13px; }
+
+  /* ── text detail below the collage ── */
+  .details { padding:2px clamp(2px,1vw,8px) 6px; }
+  .story { font-size:16.5px; line-height:1.6; }
+  .story p + p { margin-top:9px; }
+  .story .q { color:var(--crimson); }
+
+  .bullets { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px 28px; margin-top:16px; }
+  .blk h4 { font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
+  .blk ul { list-style:none; }
+  .blk li { padding-left:14px; position:relative; margin-bottom:5px; font-size:15.5px; line-height:1.45; }
+  .blk li::before { content:"·"; position:absolute; left:2px; color:var(--gold); font-weight:700; }
+  .blk em { color:var(--soft); }
+
+  .companions { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:18px; }
+  .comp { background:var(--frame); border:1px solid var(--paper-edge); border-left:3px solid var(--gold);
+          border-radius:8px; padding:12px 14px; }
+  .comp h5 { font-family:'Cinzel',serif; font-size:15px; color:var(--ink); margin-bottom:5px; letter-spacing:.02em; }
+  .comp p { font-size:15px; line-height:1.5; color:var(--ink); }
+  .comp p .need { color:var(--soft); font-style:italic; }
+  .section-label { font-family:'Cinzel',serif; font-size:11.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold); margin:20px 0 8px; }
+
+  /* lightbox */
+  .lightbox { position:fixed; inset:0; background:#1c1a17ee; display:none; align-items:center;
+              justify-content:center; padding:30px; z-index:50; cursor:zoom-out; }
+  .lightbox.on { display:flex; }
+  .lightbox img { max-width:100%; max-height:100%; border-radius:8px; box-shadow:0 10px 50px #000a; }
+
+  footer { text-align:center; color:var(--soft); font-size:12.5px; margin-top:36px; font-style:italic; }
+
+  @media (max-width:760px) {
+    .board { grid-template-columns:52px 1fr; }
+    .collage { grid-template-columns:repeat(2,1fr); grid-auto-rows:92px; }
+    .collage img:nth-of-type(6) { grid-column:span 1; }
+    .name-tile, .essence-tile, .collage-empty { grid-column:span 2; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <div class="kicker">Mordis · The Western Commission</div>
+    <h1>The Voyagers</h1>
+    <p>Character mood boards — palette, world, and reference in one frame</p>
+    <a class="back" href="../index.html">&larr; back to the field</a>
+  </div>
+
+  <div class="warn" id="warn">
+    Opened as a local file — the boards can't load the markdown this way. Serve the folder
+    over HTTP (VS Code <strong>Live Preview</strong>, or a local server) and reload.
+  </div>
+
+  <div id="boards"></div>
+
+  <footer>Mordis-system · ArtLab · Text is live from <code>characters/*.md</code> — edit the markdown, refresh, done.</footer>
+</main>
+
+<div class="lightbox" id="lightbox"><img alt=""></div>
+
+<script>
+(function () {
+  var CHARS = ['belnan', 'fogguki', 'mark', 'galicus'];
+  var boards = document.getElementById('boards');
+  var warn = document.getElementById('warn');
+  var lb = document.getElementById('lightbox');
+  var lbImg = lb.querySelector('img');
+  lb.addEventListener('click', function () { lb.classList.remove('on'); lbImg.src = ''; });
+
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function fmt(s) {
+    s = esc(s);
+    s = s.replace(/\{([^}]+)\}/g, '<span class="q">$1</span>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    s = s.replace(/_([^_]+)_/g, '<em>$1</em>');
+    return s;
+  }
+
+  // ── tiny purpose-built parser for the fixed character schema ──
+  function parseChar(md) {
+    var o = { name: '', role: '', accent: ['#8a8a8a', '#8a8a8a'],
+              essence: '', story: [], bullets: {}, companions: [], palette: [] };
+    var section = null, comp = null;
+    md.split(/\r?\n/).forEach(function (raw) {
+      var line = raw.replace(/\s+$/, '');
+      if (/^\s*<!--/.test(line)) return;                 // strip comment/prompt lines
+      var m;
+      if ((m = line.match(/^#\s+(.+)/))) { o.name = m[1].trim(); return; }
+      if ((m = line.match(/^\*\*Role:\*\*\s*(.+)/))) { o.role = m[1].trim(); return; }
+      if ((m = line.match(/^\*\*Accent:\*\*\s*(.+)/))) {
+        var hx = m[1].match(/#[0-9a-fA-F]{3,8}/g); if (hx && hx.length >= 2) o.accent = [hx[0], hx[1]];
+        else if (hx && hx.length === 1) o.accent = [hx[0], hx[0]];
+        return;
+      }
+      if ((m = line.match(/^###\s+(.+)/))) {             // companion sub-entry
+        comp = { name: m[1].trim(), blurb: [] }; o.companions.push(comp); return;
+      }
+      if ((m = line.match(/^##\s+(.+)/))) { section = m[1].trim().toLowerCase(); comp = null; return; }
+      if (!line.trim()) { if (section === 'story') o.story.push('\n'); return; }
+
+      if (section === 'essence') { o.essence += (o.essence ? ' ' : '') + line.trim(); }
+      else if (section === 'story') { o.story.push(line.trim()); }
+      else if (section === 'scene companions') { if (comp) comp.blurb.push(line.trim()); }
+      else if (section === 'palette') {
+        var p = line.replace(/^-\s*/, '').split('|');
+        if (p[1]) { var h = p[1].match(/#[0-9a-fA-F]{3,8}/); if (h) o.palette.push(h[0]); }
+      }
+      else if (section && /^[-*]\s+/.test(line)) {       // bullet sections
+        (o.bullets[section] = o.bullets[section] || []).push(line.replace(/^[-*]\s+/, '').trim());
+      }
+    });
+    return o;
+  }
+
+  function paras(arr) {
+    var out = [], cur = [];
+    arr.forEach(function (t) { if (t === '\n') { if (cur.length) { out.push(cur.join(' ')); cur = []; } } else cur.push(t); });
+    if (cur.length) out.push(cur.join(' '));
+    return out;
+  }
+
+  function bulletBlock(title, items) {
+    if (!items || !items.length) return '';
+    return '<div class="blk"><h4>' + esc(title) + '</h4><ul>' +
+      items.map(function (b) { return '<li>' + fmt(b) + '</li>'; }).join('') + '</ul></div>';
+  }
+
+  function render(char, data, images) {
+    var b = document.createElement('div');
+    b.className = 'board';
+
+    var strip = data.palette.map(function (h) { return '<i style="background:' + h + '"></i>'; }).join('');
+
+    var tiles = '';
+    tiles += '<div class="name-tile" style="background:linear-gradient(135deg,' + data.accent[0] + ',' + data.accent[1] + ')">' +
+      '<span class="nm">' + esc(data.name) + '</span>' +
+      (data.role ? '<span class="rl">' + fmt(data.role) + '</span>' : '') + '</div>';
+    if (data.essence) tiles += '<div class="essence-tile">' + fmt(data.essence) + '</div>';
+
+    var imgHtml = '';
+    if (images && images.length) {
+      imgHtml = images.map(function (f) {
+        return '<img loading="lazy" src="images/' + char + '/' + encodeURIComponent(f) +
+          '" alt="' + char + ' reference">';
+      }).join('');
+    } else {
+      imgHtml = '<div class="collage-empty">No reference images yet — drop them in ' +
+        '<code>images/' + char + '/</code>, then run <code>regen.ps1</code>.</div>';
+    }
+
+    var story = paras(data.story).map(function (p) { return '<p>' + fmt(p) + '</p>'; }).join('');
+    var bl = bulletBlock('Who he is', data.bullets['who he is']) +
+             bulletBlock('Silhouette & wardrobe', data.bullets['silhouette & wardrobe']) +
+             bulletBlock('Mood & expression', data.bullets['mood & expression']);
+    var comps = data.companions.map(function (c) {
+      var blurb = paras(c.blurb).map(function (p) { return '<p>' + fmt(p) + '</p>'; }).join('') ||
+        '<p class="need">(needs your words)</p>';
+      return '<div class="comp"><h5>' + esc(c.name) + '</h5>' + blurb + '</div>';
+    }).join('');
+
+    b.innerHTML =
+      '<div class="palette" aria-hidden="true">' + strip + '</div>' +
+      '<div class="main">' +
+        '<div class="collage" data-char="' + char + '">' + tiles + imgHtml + '</div>' +
+        '<div class="details">' +
+          (story ? '<div class="story">' + story + '</div>' : '') +
+          (bl ? '<div class="bullets">' + bl + '</div>' : '') +
+          (comps ? '<div class="section-label">Scene companions</div><div class="companions">' + comps + '</div>' : '') +
+        '</div>' +
+      '</div>';
+
+    b.querySelectorAll('.collage img').forEach(function (img) {
+      img.addEventListener('click', function () { lbImg.src = img.src; lb.classList.add('on'); });
+    });
+    boards.appendChild(b);
+  }
+
+  function boot(manifest) {
+    var chain = Promise.resolve();
+    CHARS.forEach(function (char) {
+      chain = chain.then(function () {
+        return fetch('characters/' + char + '.md', { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error('md ' + r.status); return r.text(); })
+          .then(function (md) { render(char, parseChar(md), (manifest[char] && [].concat(manifest[char])) || []); });
+      });
+    });
+    return chain;
+  }
+
+  fetch('images/manifest.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : {}; })
+    .catch(function () { return {}; })
+    .then(boot)
+    .catch(function () { warn.style.display = 'block'; });
+})();
+</script>
+</body>
+</html>
